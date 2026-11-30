@@ -194,9 +194,17 @@ details[open]>summary .chev{transform:rotate(-135deg);margin:4px 4px 0 0}
 const OKC = 'pQbaEZKZPHs';
 const DF = [
  {id:'drop', group:'pnr', call:'DROP', jp:'ドロップ', en:'Drop / Contain',
-  how:'ビッグマンDFがペイント内に下がり、ペイント保護とリムアタック阻止を最優先する。',
-  open:'ミドルレンジのプルアップシュート、ピック＆ポップのスペース（3P）が空きやすい。',
-  see:[{y:OKC,t:45,label:'P&Rディフェンス6種類 / OKCサンダー（ドロップ）',chk:true},{pending:'バスタミ解説（メリット・デメリット）'}],
+  how:'ハンドラーのDFはスクリーンの上を通って後ろから追う（オーバー）。スクリーナーのDFはスクリーンより下がった位置（ドロップレベル）で待ち、ドライブを止めてハンドラーのDFが戻るまで時間を稼ぐ（コンテイン）。',
+  open:'下がったスクリーナーのDFの前のスペース（プルアップ）と、後ろから追うハンドラーのDFの背中側が空く。',
+  see:[{f:'videos/drop-coverage.mp4',poster:'videos/drop-coverage.jpg',label:'Drop Coverage',dur:'0:21'}],
+  counters:[
+   ['Reject','prevent','スクリーンがかかる前に、ハンドラーがスクリーンと逆方向へドライブする。ドロップの形を作らせない。',[{f:'videos/drop-reject.mp4',poster:'videos/drop-reject.jpg',label:'Reject vs Drop DF',dur:'0:11'}]],
+   ['Pull-up','punish','下がったスクリーナーのDFの前で止まり、そのままジャンプシュートを打つ。ハンドラーのDFは後ろから追ってくるので、シュートを止められない。',[{f:'videos/drop-pullup.mp4',poster:'videos/drop-pullup.jpg',label:'Pull Up vs Drop DF',dur:'0:09'}]],
+   ['Snake','punish','スクリーンを使った後、ドリブルを内側へ切り返して、ハンドラーのDFを背中側に置いたままペイントへ入る。スクリーナーのDFに1人で2人を守らせる。',[{f:'videos/drop-snake.mp4',poster:'videos/drop-snake.jpg',label:'Snake vs Drop DF',dur:'0:16'}]],
+   ['Jailパターン','punish','ハンドラーのDFを背中に閉じ込めたまま（ジェイル）、スクリーナーのDFと2対1を作る。ロールマンはスクリーナーのDFの後ろ（下）へロールする（ロールアンダー）。①ゴール下深くでパスを受ける（Dead Low / Feed Under）、②さらに後ろへ回ってハンドラーのスペースを空ける（Clearout）、③おとりになってスクリーナーのDFを引きつけ、ハンドラーが自分で決める、の3つの形がある。',[
+     {f:'videos/drop-jail-rollunder.mp4',poster:'videos/drop-jail-rollunder.jpg',label:'① Jail & Roll Under（Dead Low / Feed Under）',dur:'0:14'},
+     {f:'videos/drop-jail-clearout.mp4',poster:'videos/drop-jail-clearout.jpg',label:'② Jail & Clearout（Get Behind）',dur:'0:12'},
+     {f:'videos/drop-jail-rollunder-handler.mp4',poster:'videos/drop-jail-rollunder-handler.jpg',label:'③ Jail & Roll Under：ハンドラーが決める',dur:'0:29'}]]],
   punish:[
    ['プルアップジャンパー／ミドルシュート','ドロップで下がったビッグの前、ミドルレンジからそのまま打つ。',[]],
    ['ピック＆ポップ（3P）','スクリーナーがロールせず外へ開き、3Pを打つ。',[]],
@@ -385,7 +393,7 @@ function videoHTML(v){
 const vidsHTML = list => list.length ? `<div class="vids">${list.map(videoHTML).join('')}</div>` : `<div class="pending"><i>準備中</i>動画を準備しています</div>`;
 
 // 公開中の守り方ページ。準備ができたらidを足す（例：'drop'）
-const OPEN_DF = [];
+const OPEN_DF = ['drop'];
 function home(){
   const feat = ACTIONS.map(a => `
     <a class="feature" href="#${a.id}"><span class="eyebrow">セットプレー</span>
@@ -401,7 +409,7 @@ function home(){
     <section class="group"><h2>${title}<span style="font-weight:400"> ・ ${sub}</span></h2>
     <ul class="dflist">${DF.filter(d => d.group === key).map(d => OPEN_DF.includes(d.id) ? `
       <li><a href="#${d.id}"><span class="call">${esc(d.call)}<span class="jp">${esc(d.jp)}</span></span>
-      <span class="count">${d.punish.length + d.prevent.length} カウンター</span>
+      <span class="count">${d.counters ? d.counters.length : d.punish.length + d.prevent.length} カウンター</span>
       <span class="sum">${esc(d.how)}</span></a></li>` : `
       <li><div class="soon" aria-disabled="true"><span class="call">${esc(d.call)}<span class="jp">${esc(d.jp)}</span></span><span class="count"><span class="tag src">準備中</span></span></div></li>`).join('')}</ul></section>`).join('');
   $app.innerHTML = `<div class="intro"><h1>相手の守りを読んで攻める</h1>
@@ -423,11 +431,13 @@ function dfPage(d){
     <div class="facts"><div class="fact"><h3>どう守ってくるか</h3><p>${esc(d.how)}</p></div>
       <div class="fact open"><h3>空くところ</h3><p>${esc(d.open)}</p></div></div>
     <section class="block"><h2>① DFを見分ける</h2><p class="sub">この守り方がどんな形か、まず動画で確認します。</p><div style="margin-top:10px">${vidsHTML(d.see)}</div></section>
+    ${d.counters ? `<section class="block"><h2>② ${esc(d.call)}へのカウンター</h2><p class="sub">上から順に狙います。</p>
+      <ul class="counters">${d.counters.map(([name, kind, desc, vids], i) => counterList([[name, desc, vids]], kind, i + 1)).join('')}</ul></section>` : `
     <section class="block"><h2>② ${esc(d.call)}へのカウンター</h2>
       <h3 style="margin-top:16px"><span class="tag punish">PUNISH</span> <small style="color:var(--muted);font-weight:400">完成した守りを崩す</small></h3>
       <ul class="counters">${counterList(d.punish, 'punish', 1)}</ul>
       <h3 style="margin-top:20px"><span class="tag prevent">PREVENT</span> <small style="color:var(--muted);font-weight:400">守りの形を作らせない</small></h3>
-      <ul class="counters">${counterList(d.prevent, 'prevent', d.punish.length + 1)}</ul></section>`;
+      <ul class="counters">${counterList(d.prevent, 'prevent', d.punish.length + 1)}</ul></section>`}`;
 }
 
 function actionPage(a){
