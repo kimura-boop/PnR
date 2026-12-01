@@ -172,6 +172,7 @@ details[open]>summary .chev{transform:rotate(-135deg);margin:4px 4px 0 0}
 @media (max-width:420px){.dfhead .call{font-size:34px}.call{font-size:21px}}
 </style>
 
+<script data-goatcounter="https://bballife.goatcounter.com/count" data-goatcounter-settings='{"no_onload": true}' async src="https://gc.zgo.at/count.js"></script>
 </head>
 <body>
 <div class="wrap">
@@ -183,7 +184,7 @@ details[open]>summary .chev{transform:rotate(-135deg);margin:4px 4px 0 0}
     </nav>
   </header>
   <main id="app"></main>
-  <p class="note">チーム内の振り返り用ページです。URLはチーム外に共有しないでください。<span id="mode-note"></span></p>
+  <p class="note">チーム内の振り返り用ページです。URLはチーム外に共有しないでください。ページの閲覧数と動画の再生回数を、個人が特定されない形で集計しています。<span id="mode-note"></span></p>
 </div>
 
 <script>
@@ -496,6 +497,7 @@ function route(){
   });
   document.title = d ? `${d.call} | P&R Counter` : act ? `${act.call} | P&R Counter` : 'P&R Counter';
   window.scrollTo(0, 0);
+  track({path: '/' + (location.hash.replace('#', '') || 'top'), title: document.title});
 }
 
 $app.addEventListener('click', e => {
@@ -508,6 +510,29 @@ $app.addEventListener('click', e => {
 });
 if (!EMBED) document.getElementById('mode-note').textContent = 'このプレビューでは動画はYouTubeで開きます。公開版ではページ内で再生できます。';
 window.addEventListener('hashchange', route);
+/* アクセス集計（GoatCounter・匿名）。公開サイトでのみ動く */
+const gcQueue = [];
+function track(hit){
+  if (window.goatcounter && window.goatcounter.count) { try { window.goatcounter.count(hit); } catch (e) {} }
+  else if (gcQueue.length < 50) gcQueue.push(hit);
+}
+(function flush(n){
+  if (window.goatcounter && window.goatcounter.count) { gcQueue.splice(0).forEach(track); return; }
+  if (n < 40) setTimeout(() => flush(n + 1), 250);
+})(0);
+// 動画の再生回数：1回のページ表示につき、動画ごとに1回だけ数える
+const playedThisView = new Set();
+window.addEventListener('hashchange', () => playedThisView.clear());
+document.addEventListener('play', e => {
+  const v = e.target;
+  if (!(v instanceof HTMLVideoElement)) return;
+  const file = (v.getAttribute('src') || '').split('/').pop().replace('.mp4', '');
+  if (!file || playedThisView.has(file)) return;
+  playedThisView.add(file);
+  const label = v.closest('figure')?.querySelector('.vtitle')?.textContent || file;
+  track({path: 'video-' + file, title: label, event: true});
+}, true);
+
 route();
 </script>
 
